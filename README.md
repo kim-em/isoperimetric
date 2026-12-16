@@ -1,5 +1,11 @@
 # The classical planar isoperimetric theorem in Lean 4
 
+> **Status: complete.** The full theorem below is proved, with no `sorry`.
+> It is verified on **Lean v4.35.0-rc1 / Mathlib v4.35.0-rc1** (commit
+> `c32e1ec`) and is frozen there: it does not track new Lean releases, since
+> moving it is gated on the third-party MovingSofa, leancert and `jordan_pick`
+> dependencies.
+
 For every continuous rectifiable simple closed planar curve, this repository
 proves `4 * π * A ≤ L²`, with equality **if and only if its image is a circle
 of positive radius**. Both orientations, nonconvex curves, and arbitrary
