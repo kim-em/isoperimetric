@@ -1,0 +1,43 @@
+diff --git a/problems/isoperimetric_inequality/Submission/BrunnMinkowski/PrekopaLeindler.lean b/problems/isoperimetric_inequality/Submission/BrunnMinkowski/PrekopaLeindler.lean
+index d4be9a3..da6ff09 100644
+--- a/problems/isoperimetric_inequality/Submission/BrunnMinkowski/PrekopaLeindler.lean
++++ b/problems/isoperimetric_inequality/Submission/BrunnMinkowski/PrekopaLeindler.lean
+@@ -283,11 +283,8 @@ lemma prekopa_leindler_1d_normalized
+       rw [lintegral_add_left (vol_superlevelset_measurable f)]
+     _ ≤ ∫⁻ t in Ioo 0 1, vh t := by
+       apply lintegral_mono_ae
+-      rw [ae_restrict_iff (measurableSet_le
+-        (Measurable.add (vol_superlevelset_measurable f) (vol_superlevelset_measurable g))
+-        (vol_superlevelset_measurable h))]
+-      filter_upwards
+-      exact h_vol_ineq
++      filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
++      exact h_vol_ineq t ht
+     _ ≤ ∫⁻ t in Ioi 0, vh t := by apply lintegral_mono_set; grind
+ 
+   -- "layer cake" formulas
+@@ -638,8 +635,8 @@ theorem prekopa_leindler
+       * (∫⁻ x, f x) ^ (1 - θ) * (∫⁻ x, g x) ^ θ ≤ ∫⁻ x, h x := by
+ 
+   induction d using Nat.case_strong_induction_on with
+-  | hz => simpa using (prekopa_leindler_1d_fin1 hθfgh)
+-  | hi d hd =>
++  | zero => simpa using (prekopa_leindler_1d_fin1 hθfgh)
++  | succ d hd =>
+ 
+   -- The goal is to prove the result for Fin (d + 2) → ℝ.
+   let ⟨hθ0, hθ1, hf_measurable, hg_measurable, hh_measurable, hfgh⟩ := hθfgh
+diff --git a/problems/isoperimetric_inequality/Submission/MollifiedBoundary.lean b/problems/isoperimetric_inequality/Submission/MollifiedBoundary.lean
+index dafdeb4..82f8452 100644
+--- a/problems/isoperimetric_inequality/Submission/MollifiedBoundary.lean
++++ b/problems/isoperimetric_inequality/Submission/MollifiedBoundary.lean
+@@ -82,7 +82,8 @@ private theorem integrable_derivative_integrand {n : ℕ} {A : Set (E n)}
+     filter_upwards with y
+     by_cases hy : x - y ∈ A <;>
+       simp [indicatorOne, indicator_of_mem, indicator_of_notMem, hy]
+-  exact (integrable_fderiv_kernel ha hab).bdd_smul 1 hmeas hbound
++  have h := (integrable_fderiv_kernel ha hab).bdd_smul 1 hmeas hbound
++  exact h
+ 
+ theorem fderiv_mollification_apply {n : ℕ} {A : Set (E n)}
+     (hA : MeasurableSet A) (hAbdd : Bornology.IsBounded A)

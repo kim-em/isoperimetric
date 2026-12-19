@@ -181,7 +181,7 @@ theorem RectifiableJordan.exists_winding_jump {γ : ℝ → Plane} (h : Rectifia
     linarith
   have hnear : ∀ᶠ s : Icc (0 : ℝ) 1 in 𝓝 c, |(s : ℝ) - t| < δ := by
     have hcT : Tendsto (fun s : Icc (0 : ℝ) 1 ↦ (s : ℝ)) (𝓝 c) (𝓝 t) :=
-      continuous_subtype_val.continuousAt.tendsto
+      continuous_subtypeVal.continuousAt.tendsto
     have he := hcT.eventually (Metric.ball_mem_nhds t hδ)
     simpa only [Metric.mem_ball, Real.dist_eq] using he
   have hside : ∀ᶠ s in 𝓝 c,

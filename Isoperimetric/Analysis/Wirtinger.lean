@@ -84,19 +84,19 @@ theorem integral_mul_complex_deriv {a b : ℝ} {f : ℝ → ℝ} {g g' : ℝ →
 proof to an absolutely continuous real function. -/
 theorem fourierCoeffOn_of_absolutelyContinuous {a b : ℝ} (hab : a < b) {f : ℝ → ℝ}
     {n : ℤ} (hn : n ≠ 0) (hf : AbsolutelyContinuousOnInterval f a b) :
-    fourierCoeffOn hab (fun x ↦ (f x : ℂ)) n = 1 / (-2 * π * I * n) *
-      (fourier (-n) (a : AddCircle (b - a)) * ((f b : ℂ) - (f a : ℂ)) -
-        (b - a) * fourierCoeffOn hab (fun x ↦ ((deriv f x : ℝ) : ℂ)) n) := by
+    AddCircle.fourierCoeffOn hab (fun x ↦ (f x : ℂ)) n = 1 / (-2 * π * I * n) *
+      (AddCircle.fourier (-n) (a : AddCircle (b - a)) * ((f b : ℂ) - (f a : ℂ)) -
+        (b - a) * AddCircle.fourierCoeffOn hab (fun x ↦ ((deriv f x : ℝ) : ℂ)) n) := by
   rw [← ofReal_sub]
   have hT : Fact (0 < b - a) := ⟨by linarith⟩
-  simp_rw [fourierCoeffOn_eq_integral, smul_eq_mul, real_smul, ofReal_div, ofReal_one]
-  conv => pattern (occs := 1 2 3) fourier _ _ * _ <;> rw [mul_comm]
+  simp_rw [AddCircle.fourierCoeffOn_eq_integral, smul_eq_mul, real_smul, ofReal_div, ofReal_one]
+  conv => pattern (occs := 1 2 3) AddCircle.fourier _ _ * _ <;> rw [mul_comm]
   rw [integral_mul_complex_deriv hf
-    (fun x ↦ has_antideriv_at_fourier_neg hT hn x)
-    ((map_continuous (fourier (-n))).comp (AddCircle.continuous_mk' _))]
+    (fun x ↦ AddCircle.hasDerivAt_div_mul_fourier_neg hT hn x)
+    ((map_continuous (AddCircle.fourier (-n))).comp (AddCircle.continuous_mk' _))]
   have halg : ∀ u v w : ℂ, u * ((b - a : ℝ) / v * w) = (b - a : ℝ) / v * (u * w) :=
     by intros; ring
-  conv in intervalIntegral _ _ _ _ => congr; ext; rw [halg]
+  conv in intervalIntegral _ _ _ _ => arg 1; ext; rw [halg]
   rw [(by ring : ((b - a : ℝ) : ℂ) / (-2 * π * I * n) =
     ((b - a : ℝ) : ℂ) * (1 / (-2 * π * I * n)))]
   have hperiod : (b : AddCircle (b - a)) = (a : AddCircle (b - a)) := by
@@ -136,26 +136,26 @@ theorem wirtinger_real {a b : ℝ} (hab : a < b) {f : ℝ → ℝ}
     dsimp [m]
     rw [interval_average_eq]
     simp [smul_eq_mul, hba.ne']
-  have hcoeff (n : ℤ) : ‖fourierCoeffOn hab (fun x ↦ (g x : ℂ)) n‖ ^ 2 ≤
+  have hcoeff (n : ℤ) : ‖AddCircle.fourierCoeffOn hab (fun x ↦ (g x : ℂ)) n‖ ^ 2 ≤
       ((b - a) / (2 * π)) ^ 2 *
-        ‖fourierCoeffOn hab (fun x ↦ ((deriv f x : ℝ) : ℂ)) n‖ ^ 2 := by
+        ‖AddCircle.fourierCoeffOn hab (fun x ↦ ((deriv f x : ℝ) : ℂ)) n‖ ^ 2 := by
     rcases eq_or_ne n 0 with rfl | hn
-    · have hzero : fourierCoeffOn hab (fun x ↦ (g x : ℂ)) 0 = 0 := by
-        simp [fourierCoeffOn_eq_integral, intervalIntegral.integral_ofReal, hmean]
+    · have hzero : AddCircle.fourierCoeffOn hab (fun x ↦ (g x : ℂ)) 0 = 0 := by
+        simp [AddCircle.fourierCoeffOn_eq_integral, intervalIntegral.integral_ofReal, hmean]
       simpa [hzero] using (by positivity : 0 ≤ ((b - a) / (2 * π)) ^ 2 *
-        ‖fourierCoeffOn hab (fun x ↦ ((deriv f x : ℝ) : ℂ)) 0‖ ^ 2)
+        ‖AddCircle.fourierCoeffOn hab (fun x ↦ ((deriv f x : ℝ) : ℂ)) 0‖ ^ 2)
     · have hn' : (1 : ℝ) ≤ |(n : ℝ)| := by exact_mod_cast Int.one_le_abs hn
-      have hnorm : ‖fourierCoeffOn hab (fun x ↦ (g x : ℂ)) n‖ =
+      have hnorm : ‖AddCircle.fourierCoeffOn hab (fun x ↦ (g x : ℂ)) n‖ =
           (b - a) / (2 * π) / |(n : ℝ)| *
-            ‖fourierCoeffOn hab (fun x ↦ ((deriv f x : ℝ) : ℂ)) n‖ := by
+            ‖AddCircle.fourierCoeffOn hab (fun x ↦ ((deriv f x : ℝ) : ℂ)) n‖ := by
         rw [fourierCoeffOn_of_absolutelyContinuous hab hn hgac]
         simp [g, hfab, ← ofReal_sub, abs_of_pos hba, abs_of_pos Real.pi_pos]
         field_simp
       rw [hnorm, mul_pow]
       gcongr ?_ ^ 2 * _
       exact div_le_self (by positivity) hn'
-  have hsum := hasSum_le hcoeff (hasSum_sq_fourierCoeffOn hab hgL2)
-    ((hasSum_sq_fourierCoeffOn hab hfCL2).mul_left (((b - a) / (2 * π)) ^ 2))
+  have hsum := hasSum_le hcoeff (AddCircle.hasSum_sq_fourierCoeffOn hab hgL2)
+    ((AddCircle.hasSum_sq_fourierCoeffOn hab hfCL2).mul_left (((b - a) / (2 * π)) ^ 2))
   rw [smul_eq_mul, smul_eq_mul, mul_left_comm] at hsum
   have hres := le_of_mul_le_mul_left hsum (inv_pos.mpr hba)
   simpa only [g, Function.comp_apply, ofRealCLM_apply, Complex.norm_real,
