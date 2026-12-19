@@ -19,7 +19,7 @@ if [[ "$actual" != "$expected" ]]; then
   echo "Unexpected Humanfia revision: $actual" >&2
   exit 1
 fi
-patch="$PWD/patches/humanfia-lean-4.35.patch"
+patch="$PWD/patches/humanfia-compat.patch"
 if git -C "$archive" apply --reverse --check "$patch" 2>/dev/null; then
   echo 'Humanfia compatibility patch is already applied.'
 else

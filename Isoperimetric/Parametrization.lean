@@ -76,8 +76,10 @@ theorem RectifiableJordan.hasConstantSpeed_arclengthParam (h : RectifiableJordan
   let φ : ℝ → ℝ := fun t ↦ length γ * t
   have hmono : Monotone φ := fun _ _ hxy ↦ mul_le_mul_of_nonneg_left hxy h.length_pos.le
   have himage : φ '' Icc 0 1 = Icc 0 (length γ) := by
-    simpa [φ] using (continuous_const.mul continuous_id).continuousOn.image_Icc_of_monotoneOn
+    have h := (continuous_const_mul (length γ)).continuousOn.image_Icc_of_monotoneOn
       (by norm_num : (0 : ℝ) ≤ 1) (hmono.monotoneOn (Icc 0 1))
+    rw [mul_zero, mul_one] at h
+    exact h
   intro x hx y hy
   change eVariationOn (unitSpeedParam γ ∘ φ) (Icc 0 1 ∩ Icc x y) = _
   rw [eVariationOn.comp_inter_Icc_eq_of_monotoneOn (unitSpeedParam γ) φ

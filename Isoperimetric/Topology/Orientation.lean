@@ -34,7 +34,7 @@ theorem curveWinding_eq_on_preconnected_complement {a b : ℝ} (hab : a ≤ b)
     intro z
     obtain ⟨W, hW, hzW, heq⟩ := MovingSofa.curveWinding_locally_constant_off_range
       hab hx hclosed (havoid z.property)
-    exact ⟨Subtype.val ⁻¹' W, hW.preimage continuous_subtype_val, hzW,
+    exact ⟨Subtype.val ⁻¹' W, hW.preimage continuous_subtypeVal, hzW,
       fun z' hz' ↦ heq z'.val hz'⟩
   exact hlc.apply_eq_of_preconnectedSpace ⟨p, hp⟩ ⟨q, hq⟩
 

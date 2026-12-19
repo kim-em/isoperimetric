@@ -1,10 +1,7 @@
 # The classical planar isoperimetric theorem in Lean 4
 
 > **Status: complete.** The full theorem below is proved, with no `sorry`.
-> It is verified on **Lean v4.35.0-rc1 / Mathlib v4.35.0-rc1** (commit
-> `c32e1ec`) and is frozen there: it does not track new Lean releases, since
-> moving it is gated on the third-party MovingSofa, leancert and `jordan_pick`
-> dependencies.
+> It is verified on **Lean v4.37.1 / Mathlib v4.37.1** (commit `58f6e1a`).
 
 For every continuous rectifiable simple closed planar curve, this repository
 proves `4 * π * A ≤ L²`, with equality **if and only if its image is a circle
@@ -107,10 +104,11 @@ Parseval argument, strengthened to absolute continuity.
 
 | Source | Exact revision |
 | --- | --- |
-| Lean | `v4.35.0-rc1` |
-| Mathlib | `c32e1ec0d1eb5237ba344eee50162f45d5b0fc76` |
+| Lean | `v4.37.1` |
+| Mathlib | `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf` (tag `v4.37.1`) |
 | [Humanfia Lean Eval archive](https://huggingface.co/datasets/humanfia-lab/lean-eval-source/tree/6a6d9f67a91d546677321aeea559c2857b697635/problems/isoperimetric_inequality) | `6a6d9f67a91d546677321aeea559c2857b697635` |
-| [MovingSofa](https://github.com/deancureton/MovingSofa/tree/4d5569131940815f47a9ccf3e90a4c5043c56127) | `4d5569131940815f47a9ccf3e90a4c5043c56127` |
+| [MovingSofa](https://github.com/deancureton/MovingSofa/tree/4d5569131940815f47a9ccf3e90a4c5043c56127) (vendored subset) | `4d5569131940815f47a9ccf3e90a4c5043c56127` |
+| [`jordan_pick`](https://github.com/rkirov/jordan_pick/tree/b3c9b7cf7358bf81a077d78ad67e6e8247869ddd) | `b3c9b7cf7358bf81a077d78ad67e6e8247869ddd` |
 
 MovingSofa's README attributes its Lean code to Codex and Claude Code under Dean
 Cureton's direction. Its Jordan separation uses `jordan_pick`, directed by Rado
@@ -121,15 +119,33 @@ code and does not relicense that external dependency.
 
 All transitive pins are in `lake-manifest.json`. Humanfia is a Git dependency
 with package subdirectory `problems/isoperimetric_inequality`, not vendored.
-[Its compatibility patch](patches/humanfia-lean-4.35.patch) replaces one
-`ae_restrict_iff` rewrite with `ae_restrict_mem`, changing no definition or
-statement. The archive is cloned without partial-clone filters because its
+[Its compatibility patch](patches/humanfia-compat.patch) replaces one
+`ae_restrict_iff` rewrite with `ae_restrict_mem`, renames two induction
+alternatives to `zero`/`succ`, and splits one `exact` that times out on Lean
+v4.37.1, changing no definition or statement. The archive is cloned without partial-clone filters because its
 promised-blob fetches fail with HTTP 500.
 
 The preparation script checks source pins and applies the Humanfia patch idempotently.
-MovingSofa's source and configuration are used unchanged. TauCeti is credited for the local
+The 43 MovingSofa modules this proof imports (the import closure of the six
+modules it uses) are vendored under [vendor/moving-sofa](vendor/moving-sofa),
+with MovingSofa's Apache-2.0 [LICENSE](vendor/moving-sofa/LICENSE), as the
+in-package library `MovingSofa`, built with MovingSofa's own (default) options.
+They are unchanged from the revision above except for one Mathlib API update in
+`MovingSofa/ForMathlib/Analysis/Complex/DiskIntegral.lean`. The rest of MovingSofa,
+including its vendored GerverSofa, LeanPool and TauCeti and its leancert
+dependency, is not needed. `jordan_pick` is now a direct dependency at the
+revision MovingSofa pinned. TauCeti is credited for the local
 [Wirtinger](https://github.com/TauCetiProject/TauCeti/blob/8014353f314435299acce5b6faa19d781530cfa2/TauCeti/Analysis/Fourier/Wirtinger.lean)
 adaptation rather than required as an additional package.
+
+## Lean toolchain
+
+This repository tracks **stable Lean releases** (not release candidates). Bumps
+are made by Kim Morrison's toolchain-bump agent and are merged once CI (build,
+axiom audit, and kernel replay) is green. Each bump is gated on a matching
+Mathlib release tag. The vendored MovingSofa modules and the Humanfia patch are
+fixed here as needed. `jordan_pick` stays at its pinned revision, compiled against
+this repository's Mathlib, unless it stops compiling.
 
 ## Catalogue comparison
 
